@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>A* Path 3 – Kumbh Express • Via TATA–GKP</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    :root { --pri:#00eeff; --acc:#ff4444; --dan:#ff0055; --glass:rgba(10,20,40,0.9); --glow:0 0 60px rgba(255,68,68,0.9); }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Poppins',sans-serif;background:#0a0a1f;color:#e0f7ff;overflow-x:hidden;}
+    .stars{position:fixed;top:0;left:0;width:100%;height:100%;background:transparent url('https://cssanimation.rocks/images/random/star.png') repeat;opacity:0.2;z-index:-1;animation:twinkle 10s infinite;}
+    @keyframes twinkle{50%{opacity:0.3;}}
+    .hero{height:50vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(135deg,#2d0000,#590000,#0f0c29);}
+    .hero h1{font-family:'Orbitron',sans-serif;font-size:5em;background:linear-gradient(90deg,#ff4444,#ffff00,#ff4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:var(--glow);}
+    .container{max-width:1400px;margin:0 auto;padding:20px;}
+    .card{background:var(--glass);padding:40px;border-radius:40px;box-shadow:var(--glow);border:5px solid #ff4444;backdrop-filter:blur(25px);margin:30px 0;text-align:center;}
+    #map{height:650px;border-radius:30px;margin:40px 0;box-shadow:var(--glow);border:5px solid #ff4444;}
+    .status{font-size:1.6em;padding:25px;background:rgba(255,68,68,0.3);border-radius:30px;margin:30px 0;}
+    button{padding:18px 40px;margin:15px;border-radius:60px;font-size:1.4em;background:#ff4444;color:#000;border:none;font-weight:bold;cursor:pointer;transition:0.3s;}
+    button:hover{transform:scale(1.15);box-shadow:0 0 100px #ff4444;}
+    .back-btn{background:linear-gradient(45deg,#000,#ff0055);}
+    #routeTimeline{margin:30px;text-align:left;background:rgba(0,0,0,0.6);padding:25px;border-radius:20px;font-size:1.2em;}
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="hero">
+    <h1>A* Reroute Path 3</h1>
+    <p style="font-size:2em; color:#ff4444;">12370 Kumbh Express • Emergency Freight Corridor (+245 min)</p>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <button class="back-btn" onclick="window.location.href='index.html'">Back to Dashboard</button>
+
+      <div class="status" id="status">Engaging extreme northern bypass...</div>
+      <div id="map"></div>
+
+      <div id="routeTimeline">
+        <h3 style="text-align:center; color:#ff4444; margin-bottom:20px;">Route Timeline – Maximum Avoidance Mode</h3>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const coords = [
+      [22.5726, 88.3639], // HWH
+      [22.5726, 86.4791], // TATA Tatanagar
+      [25.2821, 83.0016], // DDU (Pt. DD Upadhyaya)
+      [26.7606, 83.3732], // GKP Gorakhpur
+      [28.7041, 77.1025], // NZM Delhi
+      [31.3260, 75.5762]  // ASR Amritsar
+    ];
+
+    function initMap() {
+      const map = L.map('map').setView([25.5, 84], 6);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap | LocoLogic AI Pro'}).addTo(map);
+
+      const routeLayer = L.polyline(coords, {color: '#ff4444', weight: 16, opacity: 0.95}).addTo(map);
+      let offset = 0;
+      setInterval(() => { offset += 6; routeLayer.setStyle({dashOffset: offset, dashArray: '20,20'}); }, 60);
+
+      L.marker(coords[0], {icon: L.icon({iconUrl:'https://img.icons8.com/fluency/48/train.png', iconSize:[70,70]})})
+        .addTo(map).bindPopup('<b>12370 Kumbh Express</b><br>CRITICAL DIVERSION<br>Via Tatanagar → Gorakhpur → Delhi').openPopup();
+
+      map.fitBounds(routeLayer.getBounds().pad(0.4));
+
+      document.getElementById('status').innerHTML = `<strong>CRITICAL PATH 3 ACTIVE</strong><br><span style="color:#ff4444;">HWH → TATA → DDU → GKP → NZM → ASR</span><br>Zero exposure to Kumbh congestion zone`;
+
+      document.getElementById('routeTimeline').innerHTML += `
+        <div> HWH → Tatanagar → DDU → Gorakhpur → Delhi → Amritsar</div>
+        <div> Total Delay: <strong style="color:#ff4444;">+245 minutes</strong></div>
+        <div> Status: <span style="color:#ff4444;">HEAVY FREIGHT CORRIDOR USAGE</span></div>
+        <div> Advantage: 100% isolated from Maha Kumbh chaos</div>
+        <div> Expected Arrival ASR: 10:10 (Day +2)</div>
+      `;
+    }
+    window.onload = initMap;
+  </script>
+</body>
+</html>

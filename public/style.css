@@ -1,0 +1,216 @@
+/* styles.css - Extracted and cleaned up CSS for better readability and maintainability */
+
+/* Root variables for consistent theming */
+:root {
+    --pri: #00eeff; /* Primary color */
+    --acc: #00ff9d; /* Accent color */
+    --dan: #ff0055; /* Danger/Highlight color */
+    --kumbh: #ff00ff; /* Special color */
+    --glass: rgba(10, 20, 40, 0.9); /* Glassmorphism background */
+    --glow: 0 0 60px rgba(0, 238, 255, 0.9); /* Glow effect */
+  }
+  
+  /* Reset and base styles */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: #0a0a1f; /* Dark space-like background */
+    color: #e0f7ff; /* Light text for contrast */
+    overflow-x: hidden;
+  }
+  
+  /* Background stars animation */
+  .stars {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent url('https://cssanimation.rocks/images/random/star.png') repeat;
+    opacity: 0.25;
+    z-index: -1;
+    animation: twinkle 12s infinite;
+  }
+  
+  @keyframes twinkle {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  
+  /* Hero section */
+  .hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #120321);
+  }
+  
+  .hero h1 {
+    font-family: 'Orbitron';
+    font-size: 7em;
+    background: linear-gradient(90deg, var(--pri), var(--acc), #ff00ff, var(--dan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: var(--glow);
+    animation: pulse 4s infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% {
+      text-shadow: var(--glow);
+    }
+    50% {
+      text-shadow: 0 0 100px rgba(255, 0, 255, 1);
+    }
+  }
+  
+  .hero p {
+    font-size: 2.5em;
+    color: var(--acc);
+  }
+  
+  .hero p span {
+    color: #ffffff;
+    font-size: 0.9em;
+  }
+  
+  /* Container and card */
+  .container {
+    max-width: 1500px;
+    margin: 50px auto;
+    padding: 20px;
+  }
+  
+  .card {
+    background: var(--glass);
+    padding: 50px;
+    border-radius: 40px;
+    box-shadow: var(--glow);
+    border: 4px solid var(--pri);
+    backdrop-filter: blur(25px);
+    margin-bottom: 60px;
+    text-align: center;
+  }
+  
+  .card h2 {
+    color: var(--acc);
+    font-size: 3.5em;
+  }
+  
+  /* Form elements */
+  select, button {
+    padding: 18px 35px;
+    margin: 15px;
+    border-radius: 60px;
+    font-size: 1.4em;
+    background: var(--pri);
+    color: #000;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  
+  button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 100px var(--pri);
+  }
+  
+  .reroute-btn {
+    background: linear-gradient(45deg, var(--dan), #ff8c00, #ff00ff);
+    font-size: 1.6em;
+    padding: 22px 50px;
+  }
+  
+  .live-btn {
+    background: linear-gradient(45deg, #00ff00, #00ffff);
+    font-size: 1.6em;
+    padding: 22px 50px;
+  }
+  
+  /* Map */
+  #map {
+    height: 700px;
+    border-radius: 30px;
+    margin: 40px 0;
+    box-shadow: var(--glow);
+    border: 5px solid var(--pri);
+  }
+  
+  /* Status sections */
+  .status {
+    font-size: 1.8em;
+    padding: 30px;
+    background: rgba(0, 255, 157, 0.3);
+    border-radius: 30px;
+    margin: 30px 0;
+  }
+  
+  .live-status {
+    font-size: 1.4em;
+    margin: 20px 0;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+  }
+  
+  /* Reroute panel */
+  #reroutePanel h3 {
+    color: #ff00ff;
+    font-size: 3.2em;
+    text-shadow: 0 0 30px #ff00ff;
+  }
+  
+  .path-link {
+    display: inline-block;
+    margin: 20px 15px;
+    padding: 22px 50px;
+    font-size: 1.5em;
+    border-radius: 60px;
+    text-decoration: none;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.4s;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+  }
+  
+  .path-link:hover {
+    transform: scale(1.15);
+    box-shadow: 0 0 120px gold;
+  }
+  
+  .path1 {
+    background: linear-gradient(45deg, #00ff9d, #00c47d);
+    color: #000;
+  }
+  
+  .path2 {
+    background: linear-gradient(45deg, #ff8c00, #d4380d);
+    color: #fff;
+  }
+  
+  .path3 {
+    background: linear-gradient(45deg, #8b00ff, #ff00ff);
+    color: #fff;
+  }
+  
+  .best {
+    background: linear-gradient(45deg, gold, #ffd700, orange);
+    color: #000;
+    animation: glowBest 2s infinite;
+  }
+  
+  @keyframes glowBest {
+    50% {
+      box-shadow: 0 0 80px gold;
+    }
+  }

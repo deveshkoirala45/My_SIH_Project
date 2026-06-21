@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>A* Path 2 – Gorakhdham Express • Via Delhi Alternate</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    :root { --pri:#00eeff; --acc:#00ff9d; --dan:#ff0055; --glass:rgba(10,20,40,0.9); --glow:0 0 50px rgba(0,238,255,0.9); }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Poppins',sans-serif; background:#0a0a1f; color:#e0f7ff; overflow-x:hidden; }
+    .stars { position:fixed; top:0; left:0; width:100%; height:100%; background:transparent url('https://cssanimation.rocks/images/random/star.png') repeat; opacity:0.2; z-index:-1; animation:twinkle 10s infinite; }
+    @keyframes twinkle { 50% { opacity:0.3; } }
+    .hero { height:50vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; background:linear-gradient(135deg,#0f0c29,#302b63,#120321); }
+    .hero h1 { font-family:'Orbitron',sans-serif; font-size:5em; background:linear-gradient(90deg,var(--pri),var(--acc),var(--dan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-shadow:var(--glow); }
+    .container { max-width:1400px; margin:0 auto; padding:20px; }
+    .card { background:var(--glass); padding:40px; border-radius:40px; box-shadow:var(--glow); border:3px solid var(--acc); backdrop-filter:blur(25px); margin:30px 0; text-align:center; }
+    #map { height:650px; border-radius:30px; margin:40px 0; box-shadow:var(--glow); border:4px solid var(--acc); }
+    .status { font-size:1.6em; padding:25px; background:rgba(255,140,0,0.25); border-radius:30px; margin:30px 0; }
+    button { padding:18px 40px; margin:15px; border-radius:60px; font-size:1.4em; background:var(--acc); color:#000; border:none; font-weight:bold; cursor:pointer; transition:0.3s; }
+    button:hover { transform:scale(1.1); box-shadow:0 0 80px var(--acc); }
+    .back-btn { background:linear-gradient(45deg,var(--dan),#ff8c00); }
+    #routeTimeline { margin:30px; text-align:left; background:rgba(0,0,0,0.5); padding:25px; border-radius:20px; font-size:1.2em; }
+    .back-btn:hover { box-shadow:0 0 80px gold; }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="hero">
+    <h1>A* Reroute Path 2</h1>
+    <p style="font-size:2em; color:var(--acc);">12555 Gorakhdham Express • Via Delhi-Hisar (+45 min)</p>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <button class="back-btn" onclick="window.location.href='index.html'">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+
+      <div class="status" id="status">Computing A* optimal diversion for Gorakhdham Express...</div>
+      <div id="map"></div>
+
+      <div id="routeTimeline">
+        <h3 style="text-align:center; color:var(--acc); margin-bottom:20px;">
+          <i class="fas fa-route"></i> Route Timeline (A* Optimized – Alternate Diversion)
+        </h3>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    let map, routeLayer, trainMarker;
+    const coords = [
+      [26.7606, 83.3734], // GKP Gorakhpur Jn
+      [27.133, 81.949],   // GD Gonda Jn
+      [26.8467, 80.9462], // LKO Lucknow
+      [28.7041, 77.1025], // NDLS New Delhi (Delhi)
+      [28.993, 76.135],   // BNW Bhiwani Jn
+      [29.148, 75.721],   // HSR Hisar Jn
+      [30.211, 74.945]    // BTI Bathinda Jn
+    ];
+
+    function initMap() {
+      map = L.map('map').setView([28, 80], 6);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap | LocoLogic AI Pro'
+      }).addTo(map);
+
+      // Animated glowing route (orange for alternate path)
+      routeLayer = L.polyline(coords, {
+        color: '#ff8c00',
+        weight: 12,
+        opacity: 0.9,
+        dashArray: '30,30'
+      }).addTo(map);
+
+      let offset = 0;
+      setInterval(() => {
+        offset -= 3;
+        routeLayer.setStyle({ dashOffset: offset });
+      }, 80);
+
+      // Train icon
+      trainMarker = L.marker(coords[0], {
+        icon: L.icon({
+          iconUrl: 'https://img.icons8.com/fluency/48/train.png',
+          iconSize: [60,60]
+        })
+      }).addTo(map)
+        .bindPopup('<b>12555 Gorakhdham SF Express</b><br>Alternate Diversion Path<br>Via Lucknow → Delhi → Bhiwani → Hisar')
+        .openPopup();
+
+      map.fitBounds(routeLayer.getBounds().pad(0.3));
+
+      // Update status
+      document.getElementById('status').innerHTML = `
+        <strong>A* Path Locked In</strong><br>
+        <span style="color:#ff8c00;">Diversion: LKO → NDLS → BNW → HSR → BTI</span><br>
+        <i class="fas fa-trophy" style="color:gold;"></i> Moderate Alternate During Northern Blockages
+      `;
+
+      // Timeline details
+      document.getElementById('routeTimeline').innerHTML += `
+        <div><i class="fas fa-train"></i> GKP → GD → LKO → NDLS → BNW → HSR → BTI</div>
+        <div><i class="fas fa-clock"></i> Scheduled Duration: ~20h 05m → New: ~20h 50m</div>
+        <div><i class="fas fa-exclamation-triangle" style="color:#ff0055;"></i> Additional Delay: <strong style="color:#ff8c00;">+45 minutes</strong></div>
+        <div><i class="fas fa-wrench" style="color:#00eeff;"></i> Reason: Track Maintenance / Block on Saharanpur-Ambala Section</div>
+        <div><i class="fas fa-calendar-check"></i> Expected Arrival BTI: 13:10 (Day +1)</div>
+      `;
+    }
+
+    window.onload = initMap;
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LocoLogic AI Pro • Indian Railways</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Playfair+Display:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --ir-red: #c8102e;
+        --ir-gold: #f4c430;
+        --dark: #0a0c10;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Roboto", sans-serif;
+        background:
+          linear-gradient(rgba(10, 12, 16, 0.93), rgba(10, 12, 16, 0.93)),
+          url("https://source.unsplash.com/1920x1080/?indian-railway-tracks-night")
+            center/cover fixed;
+        color: #e0e0e0;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+
+      .header {
+        background: rgba(200, 16, 46, 0.97);
+        color: white;
+        text-align: center;
+        padding: 2rem 1rem;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.7);
+      }
+      .header h1 {
+        font-family: "Playfair Display", serif;
+        font-size: 3.2rem;
+        letter-spacing: 4px;
+      }
+
+      .container {
+        max-width: 1250px;
+        margin: 30px auto;
+        padding: 0 20px;
+      }
+
+      .card {
+        background: rgba(15, 18, 28, 0.97);
+        border: 6px solid var(--ir-red);
+        border-radius: 18px;
+        padding: 40px;
+        box-shadow: 0 15px 40px rgba(200, 16, 46, 0.5);
+      }
+
+      h2 {
+        color: var(--ir-gold);
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 2.2rem;
+      }
+
+      select,
+      button {
+        width: 100%;
+        padding: 16px;
+        margin: 12px 0;
+        border-radius: 10px;
+        font-size: 1.1rem;
+      }
+
+      select {
+        background: #1f252f;
+        border: 2px solid #555;
+        color: white;
+      }
+
+      button {
+        background: var(--ir-red);
+        color: white;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      button:hover {
+        transform: translateY(-4px);
+        background: #a00c24;
+      }
+
+      .reroute-btn {
+        background: linear-gradient(90deg, var(--ir-gold), #ffd700) !important;
+        color: #000 !important;
+        font-size: 1.15rem;
+      }
+
+      #status {
+        background: #1f252f;
+        padding: 18px;
+        border-left: 6px solid var(--ir-gold);
+        border-radius: 10px;
+        margin: 20px 0;
+        font-size: 1.1rem;
+      }
+
+      #map {
+        height: 520px;
+        border: 5px solid var(--ir-red);
+        border-radius: 12px;
+        margin: 25px 0;
+      }
+
+      #reroutePanel {
+        display: none;
+        background: rgba(20, 25, 35, 0.97);
+        border: 4px solid var(--ir-gold);
+        border-radius: 14px;
+        padding: 30px;
+        margin-top: 30px;
+      }
+
+      .reroute-option {
+        background: #1f2a3c;
+        padding: 20px;
+        margin: 15px 0;
+        border-left: 6px solid var(--ir-red);
+        border-radius: 12px;
+      }
+
+      .apply-btn {
+        background: var(--ir-gold) !important;
+        color: #000 !important;
+        width: auto !important;
+        padding: 12px 30px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body onload="initApp()">
+    <div class="header">
+      <h1>INDIAN RAILWAYS</h1>
+      <p>LocoLogic AI Pro • A* Intelligent Rerouting System</p>
+    </div>
+
+    <div class="container">
+      <div class="card">
+        <h2><i class="fas fa-train"></i> AI CONTROL CENTRE</h2>
+
+        <select id="trainSelect">
+          <option value="" selected disabled>— Select Train —</option>
+          <option value="14731">14731 Kisan Express (DLI → BTI)</option>
+          <option value="12137">12137 Punjab Mail (CSMT → FZR)</option>
+          <option value="12555">12555 Gorakhdham SF Express (GKP → BTI)</option>
+          <option value="14609">14609 Hemkunt Express (YNRK → SVDK)</option>
+          <option value="12370">12370 Kumbh Express (DDN → HWH)</option>
+          <option value="12488">12488 Seemanchal Express (ANVT → JBN)</option>
+        </select>
+
+        <button onclick="loadTrain()">
+          <i class="fas fa-route"></i> LOAD ONWARD ROUTE
+        </button>
+        <button class="reroute-btn" onclick="aiReroute()">
+          <i class="fas fa-bolt"></i> AI REROUTE NOW (A*)
+        </button>
+
+        <div id="status">Select a train and click "Load Onward Route"</div>
+
+        <div id="map"></div>
+
+        <div id="reroutePanel">
+          <h3 style="color: var(--ir-gold); text-align: center; margin: 20px 0">
+            <i class="fas fa-star"></i> A* Recommended Diversion Routes
+          </h3>
+          <div id="rerouteLinks"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+      // Complete Train Route Data
+      const trainData = {
+        14731: {
+          name: "14731 Kisan Express",
+          color: "#c8102e",
+          route: [
+            { name: "Delhi Jn (DLI)", lat: 28.641, lng: 77.219 },
+            { name: "Rohtak Jn (ROK)", lat: 28.895, lng: 76.606 },
+            { name: "Jind Jn (JIND)", lat: 29.321, lng: 76.315 },
+            { name: "Jakhal Jn (JHL)", lat: 29.8, lng: 75.84 },
+            { name: "Bhatinda Jn (BTI)", lat: 30.21, lng: 74.94 },
+          ],
+        },
+        12137: {
+          name: "12137 Punjab Mail",
+          color: "#0066cc",
+          route: [
+            { name: "Mumbai CSMT", lat: 18.94, lng: 72.835 },
+            { name: "Bhopal Jn", lat: 23.27, lng: 77.41 },
+            { name: "Jhansi Jn", lat: 25.46, lng: 78.57 },
+            { name: "Delhi Jn", lat: 28.641, lng: 77.219 },
+            { name: "Firozpur Cantt", lat: 30.93, lng: 74.62 },
+          ],
+        },
+        12555: {
+          name: "12555 Gorakhdham SF",
+          color: "#f4c430",
+          route: [
+            { name: "Gorakhpur Jn", lat: 26.76, lng: 83.37 },
+            { name: "Lucknow Charbagh", lat: 26.83, lng: 80.92 },
+            { name: "Bareilly Jn", lat: 28.34, lng: 79.41 },
+            { name: "Delhi Jn", lat: 28.641, lng: 77.219 },
+            { name: "Bhatinda Jn", lat: 30.21, lng: 74.94 },
+          ],
+        },
+        14609: {
+          name: "14609 Hemkunt Express",
+          color: "#00cc99",
+          route: [
+            { name: "Yog Nagari Rishikesh", lat: 30.1, lng: 78.3 },
+            { name: "Haridwar Jn", lat: 29.945, lng: 78.16 },
+            { name: "Delhi Jn", lat: 28.641, lng: 77.219 },
+            { name: "Ambala Cantt", lat: 30.32, lng: 76.82 },
+            { name: "Jammu Tawi", lat: 32.7, lng: 74.88 },
+          ],
+        },
+        12370: {
+          name: "12370 Kumbh Express",
+          color: "#ff6600",
+          route: [
+            { name: "Dehradun (DDN)", lat: 30.32, lng: 78.03 },
+            { name: "Haridwar", lat: 29.945, lng: 78.16 },
+            { name: "Moradabad", lat: 28.83, lng: 78.78 },
+            { name: "Lucknow", lat: 26.83, lng: 80.92 },
+            { name: "Howrah Jn (HWH)", lat: 22.58, lng: 88.33 },
+          ],
+        },
+        12488: {
+          name: "12488 Seemanchal Express",
+          color: "#9933ff",
+          route: [
+            { name: "Anand Vihar (ANVT)", lat: 28.67, lng: 77.32 },
+            { name: "Bareilly", lat: 28.34, lng: 79.41 },
+            { name: "Gorakhpur", lat: 26.76, lng: 83.37 },
+            { name: "Jogbani (JBN)", lat: 26.4, lng: 87.0 },
+          ],
+        },
+      };
+
+      let map,
+        routeLayer,
+        currentTrainId = null;
+
+      function initMap() {
+        map = L.map("map").setView([23.5, 78], 5.5);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OpenStreetMap",
+        }).addTo(map);
+        routeLayer = L.layerGroup().addTo(map);
+      }
+
+      function initApp() {
+        initMap();
+        document.getElementById("status").innerHTML =
+          "🌟 System Ready • Select a train";
+      }
+
+      function loadTrain() {
+        const trainId = document.getElementById("trainSelect").value;
+        if (!trainId) {
+          alert("Please select a train first!");
+          return;
+        }
+
+        currentTrainId = trainId;
+        const data = trainData[trainId];
+        routeLayer.clearLayers();
+
+        // Draw Route
+        const latlngs = data.route.map((s) => [s.lat, s.lng]);
+        L.polyline(latlngs, {
+          color: data.color,
+          weight: 8,
+          opacity: 0.9,
+        }).addTo(routeLayer);
+
+        // Add Station Markers
+        data.route.forEach((st) => {
+          L.marker([st.lat, st.lng], {
+            icon: L.divIcon({
+              className: "custom-marker",
+              html: `<i class="fas fa-train" style="color:${data.color}; font-size:28px;"></i>`,
+              iconSize: [36, 36],
+            }),
+          })
+            .bindPopup(`<b>${st.name}</b>`)
+            .addTo(routeLayer);
+        });
+
+        // Zoom to Route
+        map.flyToBounds(L.polyline(latlngs).getBounds().pad(0.2), {
+          duration: 1.8,
+        });
+
+        document.getElementById("status").innerHTML =
+          `✅ <strong>${data.name}</strong> Route Loaded Successfully`;
+      }
+
+      function aiReroute() {
+        if (!currentTrainId) {
+          alert("Please load a train route first!");
+          return;
+        }
+
+        document.getElementById("reroutePanel").style.display = "block";
+        const container = document.getElementById("rerouteLinks");
+        container.innerHTML = "";
+
+        let files = [];
+        if (currentTrainId === "14731")
+          files = ["kisan1.html", "kisan2.html", "kisan3.html"];
+        else if (currentTrainId === "12137")
+          files = ["punjab1.html", "punjab2.html", "punjab3.html"];
+        else if (currentTrainId === "12555")
+          files = ["gorakhdham1.html", "gorakhdham2.html", "gorakhdham3.html"];
+        else if (currentTrainId === "14609")
+          files = ["hemkunt1.html", "hemkunt2.html", "hemkunt3.html"];
+        else if (currentTrainId === "12370")
+          files = ["kumbh1.html", "kumbh2.html", "kumbh3.html"];
+        else if (currentTrainId === "12488")
+          files = ["seemanchal1.html", "seemanchal2.html", "seemanchal3.html"];
+
+        const suggestions = [
+          { title: "Primary A* Bypass", file: files[0] },
+          { title: "Fast Alternate Route", file: files[1] },
+          { title: "Safety Diversion Path", file: files[2] },
+        ];
+
+        suggestions.forEach((s, i) => {
+          const div = document.createElement("div");
+          div.className = "reroute-option";
+          div.innerHTML = `
+          <h4>A* Path ${i + 1} • ${s.title}</h4>
+          <button class="apply-btn" onclick="window.open('${s.file}', '_blank')">
+            <i class="fas fa-map"></i> View Full A* Map
+          </button>
+        `;
+          container.appendChild(div);
+        });
+      }
+    </script>
+  </body>
+</html>

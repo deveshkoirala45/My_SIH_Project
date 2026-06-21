@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gorakhdham AI Tracker • 12555 Live + Reroutes</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    :root { --pri:#00eeff; --acc:#00ff9d; --dan:#ff0055; --glass:rgba(10,20,40,0.9); --glow:0 0 60px rgba(0,238,255,0.9); }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Poppins',sans-serif; background:#0a0a1f; color:#e0f7ff; overflow-x:hidden; }
+    .stars { position:fixed; top:0; left:0; width:100%; height:100%; background:transparent url('https://cssanimation.rocks/images/random/star.png') repeat; opacity:0.25; z-index:-1; animation:twinkle 12s infinite; }
+    @keyframes twinkle { 50% { opacity:0.35; } }
+    .hero { height:60vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; background:linear-gradient(135deg,#0f0c29,#302b63,#120321); }
+    .hero h1 { font-family:'Orbitron'; font-size:6em; background:linear-gradient(90deg,var(--pri),var(--acc),#ff00ff,var(--dan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-shadow:var(--glow); animation:pulse 4s infinite; }
+    @keyframes pulse { 0%,100% { text-shadow:var(--glow); } 50% { text-shadow:0 0 100px rgba(255,0,255,1); } }
+    .container { max-width:1500px; margin:50px auto; padding:20px; }
+    .card { background:var(--glass); padding:50px; border-radius:40px; box-shadow:var(--glow); border:4px solid var(--pri); backdrop-filter:blur(25px); margin-bottom:60px; text-align:center; }
+    button { padding:18px 35px; margin:15px; border-radius:60px; font-size:1.4em; background:var(--pri); color:#000; border:none; font-weight:bold; cursor:pointer; }
+    button:hover { transform:scale(1.1); box-shadow:0 0 100px var(--pri); }
+    .live-btn { background:linear-gradient(45deg,#00ff00,#00ffff); font-size:1.6em; padding:22px 50px; }
+    #map { height:700px; border-radius:30px; margin:40px 0; box-shadow:var(--glow); border:5px solid var(--pri); }
+    .status { font-size:1.8em; padding:30px; background:rgba(0,255,157,0.3); border-radius:30px; margin:30px 0; }
+    .live-status { font-size:1.4em; margin:20px 0; padding:20px; background:rgba(255,255,255,0.1); border-radius:20px; }
+    .timeline { margin:40px; text-align:left; background:rgba(0,0,0,0.5); padding:30px; border-radius:20px; font-size:1.3em; line-height:1.8; }
+    .back-btn { background:linear-gradient(45deg,var(--dan),#ff8c00); margin-top:20px; }
+  </style>
+</head>
+<body onload="initMap()">
+  <div class="stars"></div>
+  <div class="hero">
+    <h1>Gorakhdham AI Pro</h1>
+    <p style="font-size:2.5em; color:var(--acc);">12555 Gorakhdham SF Express<br><span style="color:#ffffff; font-size:0.9em;">GKP → BTI • Live Tracking + A* Reroute Paths</span></p>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h2 style="color:var(--acc); font-size:3.5em;">LIVE TRACKING CENTER</h2>
+
+      <button class="live-btn" onclick="fetchLiveStatus()">Fetch Live Running Status</button>
+      <button class="back-btn" onclick="window.location.href='index.html'">
+        <i class="fas fa-arrow-left"></i> Back to Main Dashboard
+      </button>
+
+      <div class="status" id="status">Core route shown in glowing green • Nearby reroute stations in orange</div>
+      <div class="live-status" id="liveStatus" style="display:none;"></div>
+      <div id="map"></div>
+
+      <div class="timeline">
+        <h3 style="text-align:center; color:var(--acc); margin-bottom:20px;">
+          <i class="fas fa-route"></i> Core Route & Nearby Reroute Stations (For Emergency Transfers)
+        </h3>
+        <div><strong>Core Path (Green):</strong> GKP → KLD → BST → GD → LKO → MB → SRE → UMB → LDH → BTI</div>
+        <div><strong>Nearby Reroutes (Orange - within 5-20km):</strong></div>
+        <div>• Near GKP: Nautanwa (NTW) ~5km</div>
+        <div>• Near BST: Ayodhya (AY) ~15km</div>
+        <div>• Near GD: Ayodhya Cantt (ACND) / Faizabad (FD) ~10km</div>
+        <div>• Near LKO: Delhi alternate via CNB possible</div>
+        <div>• Near MB: Ghaziabad (GZB) diversion</div>
+        <div>• Near SRE: Yamunanagar (YJUD) ~5km</div>
+        <div>• Near UMB: Sirhind (SIR) ~15km</div>
+        <div>• Near LDH: Phagwara (PGW) nearby</div>
+        <div>• Near BTI: Firozpur (FZR) ~12km alternate</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Reliable API (Jan 2026): https://indianrailapi.com - Get FREE key at https://indianrailapi.com
+    const API_KEY = 'YOUR_API_KEY_HERE'; // ← Replace with your free key
+
+    let map, coreLayer, rerouteLayer, trainMarker = null;
+
+    // Core stations (accurate coords)
+    const coreStations = [
+      [26.7606, 83.3734], // GKP Gorakhpur
+      [26.774, 83.075],   // KLD Khalilabad
+      [26.788, 82.753],   // BST Basti
+      [27.133, 81.949],   // GD Gonda
+      [26.8467, 80.9462], // LKO Lucknow
+      [28.838, 78.774],   // MB Moradabad
+      [29.970, 77.551],   // SRE Saharanpur
+      [30.382, 76.775],   // UMB Ambala Cant
+      [30.900, 75.857],   // LDH Ludhiana
+      [30.211, 74.945]    // BTI Bathinda
+    ];
+
+    // Nearby reroute stations (close to core path for realistic transfers/diversions)
+    const rerouteStations = [
+      [27.053, 83.407],   // NTW Nautanwa (near GKP)
+      [26.794, 82.205],   // AY Ayodhya (near BST)
+      [26.769, 82.235],   // FD Faizabad (near GD)
+      [28.6139, 77.209],  // DLI Delhi (possible major diversion)
+      [28.671, 77.428],   // GZB Ghaziabad (near MB/NBD)
+      [30.066, 77.283],   // YJUD Yamunanagar (near SRE)
+      [30.644, 76.192],   // SIR Sirhind (near UMB/LDH)
+      [31.218, 75.770],   // PGW Phagwara (near LDH)
+      [30.850, 76.314],   // Nearby alternate
+      [31.951, 74.617]    // FZR Firozpur (near BTI)
+    ];
+
+    function initMap() {
+      map = L.map('map').setView([28, 80], 6);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap | LocoLogic AI Pro'
+      }).addTo(map);
+
+      // Core route - glowing animated green
+      coreLayer = L.polyline(coreStations, { color: '#00ff9d', weight: 14, opacity: 0.9, dashArray: '30,30' }).addTo(map);
+      animateDash(coreLayer);
+
+      // Reroute nearby stations - orange dotted
+      rerouteLayer = L.polyline(rerouteStations, { color: '#ff8c00', weight: 8, opacity: 0.7, dashArray: '15,15' }).addTo(map);
+      animateDash(rerouteLayer, 5);
+
+      // Train marker at start
+      trainMarker = L.marker(coreStations[0], {
+        icon: L.icon({ iconUrl: 'https://img.icons8.com/fluency/80/train.png', iconSize: [80,80] })
+      }).addTo(map).bindPopup('<b>12555 Gorakhdham SF Express</b><br>Core Route Active').openPopup();
+
+      map.fitBounds(coreLayer.getBounds().pad(0.4));
+    }
+
+    function animateDash(layer, speed = 3) {
+      let offset = 0;
+      setInterval(() => {
+        offset -= speed;
+        layer.setStyle({ dashOffset: offset });
+      }, 70);
+    }
+
+    async function fetchLiveStatus() {
+      if (API_KEY === 'YOUR_API_KEY_HERE') {
+        document.getElementById('liveStatus').innerHTML = "Please insert your free API key from indianrailapi.com";
+        document.getElementById('liveStatus').style.display = 'block';
+        return;
+      }
+
+      document.getElementById('liveStatus').innerHTML = "Fetching live data...";
+      document.getElementById('liveStatus').style.display = 'block';
+
+      const today = new Date();
+      const dd = String(today.getDate()).padStart(2, '0');
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const yyyy = today.getFullYear();
+      const dateStr = yyyy + mm + dd;
+
+      const url = `https://indianrailapi.com/api/v2/livetrainstatus/apikey/${API_KEY}/trainnumber/12555/date/${dateStr}/`;
+
+      try {
+        const response = await fetch(url);
+        const result = await response.json();
+
+        if (result.ResponseCode === "200") {
+          let html = `<strong>Live Status: ${result.TrainName || '12555 Gorakhdham SF'}</strong><br>`;
+          html += `Current Location: ${result.CurrentPosition || result.CurrentStation?.StationName || 'Data updating...'}<br><br>`;
+          html += `<strong>Recent Stations:</strong><ul>`;
+          const route = result.TrainRoute || [];
+          route.slice(-5).reverse().forEach(st => {
+            const delayArr = st.DelayInArrival || '0';
+            const delayDep = st.DelayInDeparture || '0';
+            html += `<li>${st.StationName} (${st.StationCode}) - Arr: ${st.ActualArrival || st.ScheduleArrival} (Delay: ${delayArr} min) | Dep: ${st.ActualDeparture || st.ScheduleDeparture} (Delay: ${delayDep} min)</li>`;
+          });
+          html += `</ul>`;
+
+          // Attempt to place live marker (simplified - uses core coords if station found)
+          const currentCode = result.CurrentStation?.StationCode;
+          if (currentCode && coreStations.find(c => c.code === currentCode)) {
+            const idx = ['GKP','KLD','BST','GD','LKO','MB','SRE','UMB','LDH','BTI'].indexOf(currentCode);
+            if (idx > -1 && trainMarker) {
+              trainMarker.setLatLng(coreStations[idx]);
+              map.panTo(coreStations[idx]);
+            }
+          }
+
+          document.getElementById('liveStatus').innerHTML = html;
+        } else {
+          document.getElementById('liveStatus').innerHTML = `No live data / Train not running today: ${result.Message || 'Try again later'}`;
+        }
+      } catch (e) {
+        document.getElementById('liveStatus').innerHTML = "Network error. Check internet or API key.";
+        console.error(e);
+      }
+    }
+
+    window.onload = initMap;
+  </script>
+</body>
+</html>

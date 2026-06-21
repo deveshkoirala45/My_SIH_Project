@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>A* Path 3 – Via Jabalpur • Punjab Mail</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    :root { --pri:#00eeff; --acc:#00ff9d; --dan:#ff0055; --glass:rgba(10,20,40,0.9); --glow:0 0 50px rgba(0,238,255,0.9); }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Poppins',sans-serif; background:#0a0a1f; color:#e0f7ff; overflow-x:hidden; }
+    .stars { position:fixed; top:0; left:0; width:100%; height:100%; background:transparent url('https://cssanimation.rocks/images/random/star.png') repeat; opacity:0.2; z-index:-1; animation:twinkle 10s infinite; }
+    @keyframes twinkle { 50% { opacity:0.3; } }
+    .hero { height:50vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; background:linear-gradient(135deg,#0f0c29,#302b63,#120321); }
+    .hero h1 { font-family:'Orbitron',sans-serif; font-size:5em; background:linear-gradient(90deg,var(--pri),var(--acc),var(--dan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-shadow:var(--glow); }
+    .container { max-width:1400px; margin:0 auto; padding:20px; }
+    .card { background:var(--glass); padding:40px; border-radius:40px; box-shadow:var(--glow); border:3px solid var(--acc); backdrop-filter:blur(25px); margin:30px 0; text-align:center; }
+    #map { height:650px; border-radius:30px; margin:40px 0; box-shadow:var(--glow); border:4px solid var(--acc); }
+    .status { font-size:1.6em; padding:25px; background:rgba(0,255,157,0.25); border-radius:30px; margin:30px 0; }
+    button { padding:18px 40px; margin:15px; border-radius:60px; font-size:1.4em; background:var(--acc); color:#000; border:none; font-weight:bold; cursor:pointer; transition:0.3s; }
+    button:hover { transform:scale(1.1); box-shadow:0 0 80px var(--acc); }
+    .back-btn { background:linear-gradient(45deg,var(--dan),#ff8c00); }
+    #routeTimeline { margin:30px; text-align:left; background:rgba(0,0,0,0.5); padding:25px; border-radius:20px; font-size:1.2em; }
+    .back-btn:hover { box-shadow:0 0 80px gold; }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="hero">
+    <h1>A* Reroute Path 3</h1>
+    <p style="font-size:2em; color:var(--acc);">12137 Punjab Mail • Via Nagpur–Jabalpur (+165 min)</p>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <button class="back-btn" onclick="window.location.href='index.html'">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+      <div class="status" id="status">Loading longest fallback path...</div>
+      <div id="map"></div>
+      <div id="routeTimeline">
+        <h3 style="text-align:center; color:var(--acc); margin-bottom:20px;">
+          <i class="fas fa-route"></i> Route Timeline (A* Optimized)
+        </h3>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const coords = [[19.0760,72.8777],[21.1458,79.0806],[23.1815,79.9864],[23.2599,77.4126],[28.7041,77.1025],[30.9115,74.6142]];
+    function initMap() {
+      const map = L.map('map').setView([22.5,79],6);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+      const routeLayer = L.polyline(coords,{color:'#00ff9d',weight:12,opacity:0.9,dashArray:'30,30'}).addTo(map);
+      let o=0; setInterval(()=>{o-=3;routeLayer.setStyle({dashOffset:o});},80);
+      L.marker(coords[0],{icon:L.icon({iconUrl:'https://img.icons8.com/fluency/48/train.png',iconSize:[60,60]})})
+        .addTo(map).bindPopup('<b>12137 Punjab Mail</b><br>Last-Resort via Jabalpur').openPopup();
+      map.fitBounds(routeLayer.getBounds().pad(0.3));
+      document.getElementById('status').innerHTML = `<strong>A* Path Loaded</strong><br><span style="color:#ff5500;">Via Nagpur → Jabalpur → Bhopal</span><br>Last-Resort Route`;
+      document.getElementById('routeTimeline').innerHTML += `
+        <div>CSMT → Nagpur → Jabalpur → Bhopal → Delhi → Firozpur</div>
+        <div>Estimated Time: ~36h 25m (+165 min)</div>
+        <div>Expected Arrival FZR: 10:10 (Day +2)</div>`;
+    }
+    window.onload = initMap;
+  </script>
+</body>
+</html>
